@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAS Cakes | Premium Cake Shop</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Product+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+
+    <style>
+        /* --- 1. THEME & VARIABLES --- */
+        :root {
+            --primary: #6200EE;
+            --primary-light: #BB86FC;
+            --secondary: #03DAC6;
+            --surface: #ffffff;
+            --background: #f2f2f2;
+            --text-main: #202124;
+            --text-secondary: #5f6368;
+            --shadow-sm: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Roboto', sans-serif; }
+        body { background-color: var(--background); color: var(--text-main); padding-bottom: 80px; }
+        
+        /* --- 2. HEADER & NAV --- */
+        header {
+            background: var(--surface);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .brand { 
+            display: flex; align-items: center; gap: 8px; 
+            font-family: 'Product Sans', sans-serif; font-size: 1.4rem; font-weight: bold; color: var(--primary); 
+        }
+        .nav-icons { display: flex; gap: 15px; }
+        .icon-btn { position: relative; cursor: pointer; color: var(--text-secondary); }
+        .badge {
+            position: absolute; top: -5px; right: -5px;
+            background: red; color: white; font-size: 0.7rem; 
+            padding: 2px 6px; border-radius: 10px; display: none;
+        }
+
+        /* --- 3. CAROUSEL & OFFERS --- */
+        .carousel {
+            display: flex;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            gap: 1rem;
+            padding: 1rem;
+            scrollbar-width: none; /* Hide scrollbar */
+        }
+        .offer-card {
+            min-width: 85%;
+            height: 180px;
+            background: linear-gradient(45deg, #6200EE, #3700B3);
+            border-radius: var(--radius);
+            scroll-snap-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        .offer-card h3 { font-family: 'Product Sans'; font-size: 1.5rem; margin-bottom: 5px; }
+        .offer-card .code { background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px; font-weight: bold; width: fit-content; margin-top: 10px; cursor: pointer; }
+        
+        /* --- 4. FILTERS & CATEGORIES --- */
+        .controls { padding: 0 1rem; margin-bottom: 1rem; }
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 30px;
+            border: none;
+            background: white;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+        .categories {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 5px;
+            scrollbar-width: none;
+        }
+        .chip {
+            padding: 8px 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        .chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+        
+        .sort-row { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 0.9rem; color: var(--text-secondary); }
+        .sort-select { border: none; background: transparent; font-weight: bold; color: var(--primary); }
+
+        /* --- 5. PRODUCT GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            padding: 1rem;
+        }
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); }
+        .card-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background: #eee;
+        }
+        .fav-btn {
+            position: absolute; top: 10px; right: 10px;
+            background: white; border-radius: 50%; padding: 5px;
+            box-shadow: var(--shadow-sm); cursor: pointer;
+            color: #ccc;
+        }
+        .fav-btn.active { color: red; }
+        .card-body { padding: 10px; flex-grow: 1; display: flex; flex-direction: column; }
+        .card-title { font-weight: bold; margin-bottom: 4px; font-size: 1rem; }
+        .card-price { color: var(--primary); font-weight: bold; margin-bottom: 8px; }
+        .add-btn {
+            margin-top: auto;
+            background: var(--surface);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 8px;
+            border-radius: 8px;
+            width: 100%;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .add-btn:hover { background: var(--primary); color: white; }
+
+        /* --- 6. MODALS --- */
+        .modal {
+            display: none;
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 1000;
+            align-items: flex-end; /* Bottom sheet style */
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: white;
+            width: 100%;
+            max-height: 85vh;
+            border-radius: 24px 24px 0 0;
+            padding: 20px;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+        }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        
+        .cart-item { display: flex; gap: 10px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .cart-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+        
+        .custom-input { width: 100%; padding: 10px; margin: 5px 0 15px; border: 1px solid #ddd; border-radius: 8px; }
+
+        /* Closed Banner */
+        .closed-banner {
+            background: #D32F2F; color: white; text-align: center; padding: 10px;
+            font-weight: 500; display: none;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="closedBanner" class="closed-banner">
+        ⚠️ Currently Closed for Orders
+    </div>
+
+    <header>
+        <div class="brand">
+            <span class="material-icons-round">cake</span> JAS Cakes
+        </div>
+        <div class="nav-icons">
+            <div class="icon-btn" onclick="openModal('favModal')">
+                <span class="material-icons-round">favorite_border</span>
+            </div>
+            <div class="icon-btn" onclick="openModal('cartModal')">
+                <span class="material-icons-round">shopping_bag</span>
+                <span id="cartCount" class="badge">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="carousel">
+        <div class="offer-card">
+            <h3>Welcome Offer!</h3>
+            <p>Get 10% OFF on your first order.</p>
+            <div class="code" onclick="copyCode('JASNEW10')">Code: JASNEW10</div>
+        </div>
+        <div class="offer-card" style="background: linear-gradient(45deg, #03DAC6, #018786);">
+            <h3>Wedding Special</h3>
+            <p>Free delivery on Wedding Cakes above ₹2000.</p>
+        </div>
+    </div>
+
+    <div class="controls">
+        <input type="text" id="searchInput" class="search-bar" placeholder="Search for cakes (e.g. Red Velvet)..." onkeyup="filterProducts()">
+        
+        <div class="categories" id="categoryList">
+            <div class="chip active" onclick="setCategory('All')">All</div>
+            <div class="chip" onclick="setCategory('Birthday')">Birthday</div>
+            <div class="chip" onclick="setCategory('Wedding')">Wedding</div>
+            <div class="chip" onclick="setCategory('Cupcakes')">Cupcakes</div>
+            <div class="chip" onclick="setCategory('Pastries')">Pastries</div>
+        </div>
+
+        <div class="sort-row">
+            <span>Showing <b id="resultCount">0</b> cakes</span>
+            <select id="sortSelect" class="sort-select" onchange="sortProducts()">
+                <option value="default">Sort by: Recommended</option>
+                <option value="low-high">Price: Low to High</option>
+                <option value="high-low">Price: High to Low</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="grid" id="productGrid">
+        </div>
+
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>Your Cart</h2>
+                <span class="material-icons-round" onclick="closeModal('cartModal')" style="cursor:pointer;">close</span>
+            </div>
+            
+            <div id="cartItemsContainer">
+                <p style="text-align:center; color:#888;">Your cart is empty.</p>
+            </div>
+
+            <div style="margin-top:20px; border-top: 1px solid #ddd; padding-top:10px;">
+                <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.2rem;">
+                    <span>Total:</span>
+                    <span id="cartTotal">₹0</span>
+                </div>
+                
+                <h4 style="margin-top:15px;">Personalization</h4>
+                <textarea id="orderNote" class="custom-input" placeholder="Message on cake (e.g. Happy Birthday Rohan)"></textarea>
+                <input type="text" id="couponInput" class="custom-input" placeholder="Have a coupon code?">
+                
+                <button onclick="checkoutWhatsApp()" style="width:100%; background:#25D366; color:white; padding:15px; border:none; border-radius:12px; font-weight:bold; font-size:1rem; display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer;">
+                    <span class="material-icons-round">whatsapp</span> Order via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="favModal" class="modal">
+        <div class="modal-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h2>Favorites</h2>
+                <span class="material-icons-round" onclick="closeModal('favModal')" style="cursor:pointer;">close</span>
+            </div>
+            <div id="favItemsContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- 1. CONFIGURATION --- */
+        // Change this to TRUE to show the closed banner and disable ordering
+        const STORE_CLOSED = false; 
+        const WHATSAPP_NUMBER = "919999999999"; // REPLACE WITH YOUR NUMBER
+
+        /* --- 2. THE DATABASE (Add your 30 cakes here) --- */
+        // Image naming: put cake1.jpg, cake2.jpg inside a folder named 'cakes'
+        const products = [
+            { id: 1, name: "Classic Chocolate Truffle", category: "Birthday", price: 850, img: "cakes/cake1.jpg" },
+            { id: 2, name: "Red Velvet Heart", category: "Birthday", price: 950, img: "cakes/cake2.jpg" },
+            { id: 3, name: "2-Tier Floral Wedding", category: "Wedding", price: 2500, img: "cakes/cake3.jpg" },
+            { id: 4, name: "Vanilla Bean Cupcakes (6pcs)", category: "Cupcakes", price: 400, img: "cakes/cake4.jpg" },
+            { id: 5, name: "Blueberry Cheesecake", category: "Pastries", price: 1200, img: "cakes/cake5.jpg" },
+            { id: 6, name: "Butterscotch Delight", category: "Birthday", price: 700, img: "cakes/cake6.jpg" },
+            // ... Copy paste lines above to add up to cake30 ...
+            { id: 7, name: "Black Forest Premium", category: "Birthday", price: 800, img: "cakes/cake7.jpg" }
+        ];
+
+        /* --- 3. STATE MANAGEMENT --- */
+        let cart = JSON.parse(localStorage.getItem('jasCart')) || [];
+        let favorites = JSON.parse(localStorage.getItem('jasFav')) || [];
+        let currentCategory = 'All';
+
+        /* --- 4. INITIALIZATION --- */
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            updateCartUI();
+            
+            if(STORE_CLOSED) {
+                document.getElementById('closedBanner').style.display = 'block';
+                // Optional: Disable checkout button logic
+            }
+        });
+
+        /* --- 5. RENDER LOGIC --- */
+        function renderProducts() {
+            const grid = document.getElementById('productGrid');
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const sortMode = document.getElementById('sortSelect').value;
+
+            // Filter
+            let filtered = products.filter(p => {
+                const matchesCategory = currentCategory === 'All' || p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(search);
+                return matchesCategory && matchesSearch;
+            });
+
+            // Sort
+            if(sortMode === 'low-high') filtered.sort((a,b) => a.price - b.price);
+            if(sortMode === 'high-low') filtered.sort((a,b) => b.price - a.price);
+
+            document.getElementById('resultCount').innerText = filtered.length;
+            grid.innerHTML = '';
+
+            filtered.forEach(p => {
+                const isFav = favorites.includes(p.id) ? 'active' : '';
+                const icon = isFav ? 'favorite' : 'favorite_border';
+                
+                // Note: loading="lazy" handles the performance optimization!
+                const card = `
+                <div class="card">
+                    <span class="material-icons-round fav-btn ${isFav}" onclick="toggleFav(${p.id})">${icon}</span>
+                    <img src="${p.img}" alt="${p.name}" class="card-img" loading="lazy" onerror="this.src='https://placehold.co/400?text=Cake'">
+                    <div class="card-body">
+                        <div class="card-title">${p.name}</div>
+                        <div class="card-price">₹${p.price}</div>
+                        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+                    </div>
+                </div>`;
+                grid.innerHTML += card;
+            });
+        }
+
+        /* --- 6. CATEGORY & FILTER --- */
+        function setCategory(cat) {
+            currentCategory = cat;
+            // Update Chip UI
+            document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+            event.target.classList.add('active');
+            renderProducts();
+        }
+
+        function filterProducts() { renderProducts(); }
+        function sortProducts() { renderProducts(); }
+
+        /* --- 7. CART FUNCTIONS --- */
+        function addToCart(id) {
+            if(STORE_CLOSED) { alert("We are temporarily closed!"); return; }
+            
+            const item = products.find(p => p.id === id);
+            cart.push(item);
+            saveData();
+            updateCartUI();
+            
+            // Simple visual feedback
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "Added!";
+            btn.style.background = "#03DAC6";
+            btn.style.color = "white";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "";
+                btn.style.color = "";
+            }, 1000);
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            saveData();
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.length;
+            document.getElementById('cartCount').style.display = cart.length > 0 ? 'block' : 'none';
+            
+            const container = document.getElementById('cartItemsContainer');
+            if(cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#888;">Your cart is empty.</p>';
+                document.getElementById('cartTotal').innerText = '₹0';
+                return;
+            }
+
+            let html = '';
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                html += `
+                <div class="cart-item">
+                    <img src="${item.img}">
+                    <div style="flex-grow:1;">
+                        <div style="font-weight:bold;">${item.name}</div>
+                        <div style="color:var(--primary);">₹${item.price}</div>
+                    </div>
+                    <span class="material-icons-round" style="color:red; cursor:pointer;" onclick="removeFromCart(${index})">delete</span>
+                </div>`;
+            });
+            container.innerHTML = html;
+            document.getElementById('cartTotal').innerText = '₹' + total;
+        }
+
+        /* --- 8. WHATSAPP CHECKOUT --- */
+        function checkoutWhatsApp() {
+            if(cart.length === 0) { alert("Cart is empty!"); return; }
+            
+            let message = "Hello JAS Cakes! I would like to order:%0A%0A";
+            let total = 0;
+            
+            cart.forEach(item => {
+                message += `▪️ ${item.name} - ₹${item.price}%0A`;
+                total += item.price;
+            });
+
+            const note = document.getElementById('orderNote').value;
+            const coupon = document.getElementById('couponInput').value;
+
+            message += `%0A----------------%0A*Total Price: ₹${total}*`;
+            
+            if(note) message += `%0A%0A📝 *Personalization:* ${note}`;
+            if(coupon) message += `%0A🎟 *Coupon Code:* ${coupon}`;
+
+            const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${message}`;
+            window.open(url, '_blank');
+        }
+
+        /* --- 9. FAVORITES --- */
+        function toggleFav(id) {
+            const index = favorites.indexOf(id);
+            if(index > -1) favorites.splice(index, 1);
+            else favorites.push(id);
+            
+            saveData();
+            renderProducts(); // Re-render to show red hearts
+            updateFavUI();
+        }
+
+        function updateFavUI() {
+            const container = document.getElementById('favItemsContainer');
+            const favProducts = products.filter(p => favorites.includes(p.id));
+            
+            if(favProducts.length === 0) {
+                container.innerHTML = '<p>No favorites yet.</p>'; 
+                return;
+            }
+            
+            let html = '';
+            favProducts.forEach(p => {
+                html += `
+                <div class="cart-item">
+                    <img src="${p.img}">
+                    <div style="flex-grow:1;"><b>${p.name}</b><br>₹${p.price}</div>
+                    <button onclick="addToCart(${p.id})" style="border:none; background:var(--primary); color:white; padding:5px 10px; border-radius:5px;">Add</button>
+                </div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        /* --- 10. UTILS --- */
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function saveData() {
+            localStorage.setItem('jasCart', JSON.stringify(cart));
+            localStorage.setItem('jasFav', JSON.stringify(favorites));
+        }
+        function copyCode(code) {
+            navigator.clipboard.writeText(code);
+            alert("Code copied: " + code);
+        }
+    </script>
+</body>
+</html>
